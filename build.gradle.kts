@@ -3,10 +3,11 @@ plugins {
     `maven-publish`
     signing
     id("com.github.johnrengelman.shadow") version "8.1.1"
+    id("com.vanniktech.maven.publish.base") version "0.35.0"
 }
 
 group = "io.github.shroman"
-version = "1.0.4-SNAPSHOT"
+version = "1.1.0"
 
 repositories {
     mavenCentral()
@@ -56,9 +57,6 @@ buildscript {
     }
 }
 
-val ossrhUsername = project.findProperty("ossrhUsername").toString()
-val ossrhPassword = project.findProperty("ossrhPassword").toString()
-
 publishing {
     publications {
         create<MavenPublication>("maven") {
@@ -88,19 +86,10 @@ publishing {
             }
         }
     }
-    repositories {
-        maven {
-            name = "OSSRH"
+}
 
-            val releasesRepoUrl = uri("https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/")
-            val snapshotsRepoUrl = uri("https://s01.oss.sonatype.org/content/repositories/snapshots/")
-            url = if (version.toString().endsWith("SNAPSHOT")) snapshotsRepoUrl else releasesRepoUrl
-            credentials {
-                username = ossrhUsername
-                password = ossrhPassword
-            }
-        }
-    }
+mavenPublishing {
+    publishToMavenCentral()
 }
 
 signing {
