@@ -15,7 +15,7 @@ repositories {
 
 val fluencyVersion = "2.7.4"
 val junitVersion = "6.0.3"
-val jacksonVersion = "2.21.1"
+val jacksonVersion = "2.23.0"
 
 dependencies {
     implementation("org.apache.logging.log4j:log4j-core:2.25.3")
