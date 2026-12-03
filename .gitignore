@@ -1,0 +1,7 @@
+.gradle/
+build/
+.idea/
+*.iml
+
+# Local publishing credentials and signing configuration.
+/gradle.properties

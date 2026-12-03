@@ -1,0 +1,52 @@
+name: Java CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+      - name: Prepare Fluentd log directory
+        run: |
+          mkdir -p /tmp/fluentd/log
+          chmod 777 /tmp/fluentd/log
+      - name: Pull Fluentd image
+        run: |
+          for attempt in 1 2 3; do
+            if docker compose pull fluentd; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Failed to pull Fluentd after 3 attempts."
+              exit 1
+            fi
+            delay=$((attempt * 10))
+            echo "::warning::Fluentd image pull failed; retrying in ${delay} seconds."
+            sleep "$delay"
+          done
+      - name: Start Fluentd
+        run: docker compose up --detach --pull never --wait --wait-timeout 60
+      - name: Run tests
+        run: ./gradlew --no-daemon test
+      - name: Show Fluentd logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop Fluentd
+        if: always()
+        run: docker compose down
