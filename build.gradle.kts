@@ -12,12 +12,12 @@ repositories {
     mavenCentral()
 }
 
-val fluencyVersion = "2.7.0"
-val junitVersion = "5.10.3"
+val fluencyVersion = "2.7.4"
+val junitVersion = "6.0.3"
 val jacksonVersion = "2.21.1"
 
 dependencies {
-    implementation("org.apache.logging.log4j:log4j-core:2.24.2")
+    implementation("org.apache.logging.log4j:log4j-core:2.25.3")
 
     implementation("org.komamitsu:fluency-core:$fluencyVersion")
     implementation("org.komamitsu:fluency-fluentd:$fluencyVersion")
