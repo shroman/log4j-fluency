@@ -14,7 +14,7 @@ repositories {
 }
 
 val fluencyVersion = "2.7.4"
-val junitVersion = "6.0.3"
+val junitVersion = "6.1.3"
 val jacksonVersion = "2.21.1"
 
 dependencies {
