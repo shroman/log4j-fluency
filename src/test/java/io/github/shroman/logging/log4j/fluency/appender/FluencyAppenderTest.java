@@ -8,24 +8,27 @@ import org.apache.logging.log4j.core.Logger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// Needs `docker-compose up` for Fluentd until automated.
+// Start Fluentd with `docker compose up --detach --wait` before running locally.
 class FluencyAppenderTest {
     private Logger logger = (Logger) LogManager.getLogger();
 
-    private static final String LOG_FILE = "/tmp/fluentd/log/fluentd.test_0.log";
+    private static final Path LOG_FILE = Paths.get(
+            System.getenv().getOrDefault("FLUENTD_LOG_DIR", "/tmp/fluentd/log"), "fluentd.test_0.log");
 
     @AfterEach
-    public void cleanup() {
+    public void cleanup() throws IOException {
         ThreadContext.clearMap();
-        new File(LOG_FILE).delete();
+        Files.deleteIfExists(LOG_FILE);
     }
 
     @Test
@@ -53,9 +56,20 @@ class FluencyAppenderTest {
     }
 
     private void checkLogged() throws IOException, InterruptedException {
-        Thread.sleep(1000);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        String contents = "";
+        while (System.nanoTime() < deadline) {
+            if (Files.exists(LOG_FILE)) {
+                contents = Files.readString(LOG_FILE);
+                if (contents.endsWith("\n")) {
+                    break;
+                }
+            }
+            Thread.sleep(100);
+        }
+        assertTrue(contents.endsWith("\n"),
+                "Fluentd did not write a complete log record to " + LOG_FILE);
         ObjectMapper mapper = new ObjectMapper();
-        String contents = Files.readString(Paths.get(LOG_FILE));
         Map<?, ?> map = mapper.readValue(contents.split("\t")[2], Map.class);
         assertEquals("test message", map.get("message"));
         assertEquals("127.0.0.1", map.get("ip_address"));
