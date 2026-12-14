@@ -3,7 +3,7 @@ plugins {
     `maven-publish`
     signing
     id("com.github.johnrengelman.shadow") version "8.1.1"
-    id("com.vanniktech.maven.publish.base") version "0.35.0"
+    id("com.vanniktech.maven.publish.base") version "0.37.0"
 }
 
 group = "io.github.shroman"
