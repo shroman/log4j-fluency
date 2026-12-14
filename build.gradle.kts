@@ -18,7 +18,7 @@ val junitVersion = "6.1.3"
 val jacksonVersion = "2.21.1"
 
 dependencies {
-    implementation("org.apache.logging.log4j:log4j-core:2.25.3")
+    implementation("org.apache.logging.log4j:log4j-core:2.26.1")
 
     implementation("org.komamitsu:fluency-core:$fluencyVersion")
     implementation("org.komamitsu:fluency-fluentd:$fluencyVersion")
